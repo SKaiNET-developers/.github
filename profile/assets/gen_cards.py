@@ -1,16 +1,28 @@
 #!/usr/bin/env python3
 """Generate the repo-card SVGs used in profile/README.md.
 
-Each entry in CARDS produces cards/<slug>-light.svg and cards/<slug>-dark.svg;
-the README links each card image to its repository. To add a repo: append an
-entry to CARDS, run `python3 gen_cards.py`, and add a linked <picture> block
-for the new slug to profile/README.md.
+The description on every card is the repository's own GitHub description,
+fetched live from the GitHub API, so card and repo never drift apart. To
+change a card's text, change the repo description (`gh repo edit
+SKaiNET-developers/<repo> --description "..."`) and re-run this script.
+
+Each entry in CARDS produces cards/<slug>-light.svg and cards/<slug>-dark.svg
+and refreshes the alt text of that card in profile/README.md. To add a repo:
+append an entry to CARDS, add a linked <picture> block for the new slug to
+profile/README.md, and run `python3 gen_cards.py`.
 """
 import html
+import json
 import os
+import re
+import sys
 import textwrap
+import urllib.request
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cards")
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "cards")
+README = os.path.join(HERE, "..", "README.md")
+ORG = "SKaiNET-developers"
 os.makedirs(OUT, exist_ok=True)
 
 FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"
@@ -23,39 +35,41 @@ THEMES = {
               "tag": "#8b949e", "desc": "#c9d1d9", "arrow": "#8b949e"},
 }
 
-W, H = 400, 190
+W, H = 400, 226
+WRAP, MAX_LINES = 46, 4
 
 CARDS = [
-    # slug, emoji, name, tagline, description
-    ("skainet", "🧠", "SKaiNET", "Core AI engine",
-     "Tensors, neural networks, compilation and native execution."),
-    ("transformers", "💬", "SKaiNET-transformers", "Language models",
-     "Multi-model LLM inference and agentic tool calling for JVM, Android and Kotlin/Native."),
-    ("audio", "🎙️", "SKaiNET-audio", "Audio models",
-     "Audio support for the SKaiNET engine."),
-    ("rag", "🔎", "SKaiNET-rag", "Retrieval-augmented generation",
-     "RAG building blocks on top of SKaiNET."),
-    ("notebook", "📓", "skainet-notebook", "Experimentation",
-     "Interactive learning with Kotlin and Jupyter."),
-    ("examples", "📱", "SKaiNET-examples", "Practical applications",
-     "Examples of integrating AI into software."),
-    ("mikrograd", "🎓", "miKrograd", "Education",
-     "A tiny autograd engine and neural net library with a PyTorch-like API, in Kotlin."),
-    ("coding-skills", "🤖", "SKaiNET-coding-skills", "AI agent skills",
-     "Skills that teach AI coding agents how to work with SKaiNET."),
-    ("cartridge", "📦", "SKaiNET-cartridge", "Model distribution",
-     "Packaging specifications for AI model cartridges."),
-    ("embedded", "⚙️", "SKaiNET-embedded", "Embedded AI",
-     "Running SKaiNET models on embedded targets via MLIR and IREE."),
-    ("research", "🔬", "SKaiNET-research", "Research",
-     "Experimental implementations of papers with SKaiNET."),
-    ("labs", "🌱", "SKaiNET-labs", "Incubator",
-     "Early-stage SKaiNET projects and ideas."),
-    ("federated-learning", "🤝", "federated-learning", "Distributed training",
-     "A SKaiNET module adding federated learning capability."),
-    ("gradienttracer", "🧪", "gradienttracer", "Numerical validation",
-     "PyTorch-generated reference data that keeps SKaiNET's math honest."),
+    # slug, emoji, repo name, tagline
+    ("skainet", "🧠", "SKaiNET", "Core AI engine"),
+    ("transformers", "💬", "SKaiNET-transformers", "Language models"),
+    ("audio", "🎙️", "SKaiNET-audio", "Audio models"),
+    ("rag", "🔎", "SKaiNET-rag", "Retrieval-augmented generation"),
+    ("notebook", "📓", "skainet-notebook", "Experimentation"),
+    ("examples", "📱", "SKaiNET-examples", "Practical applications"),
+    ("mikrograd", "🎓", "miKrograd", "Education"),
+    ("coding-skills", "🤖", "SKaiNET-coding-skills", "AI agent skills"),
+    ("cartridge", "📦", "SKaiNET-cartridge", "Model distribution"),
+    ("embedded", "⚙️", "SKaiNET-embedded", "Embedded AI"),
+    ("research", "🔬", "SKaiNET-research", "Research"),
+    ("labs", "🌱", "SKaiNET-labs", "Incubator"),
+    ("federated-learning", "🤝", "federated-learning", "Distributed training"),
+    ("gradienttracer", "🧪", "gradienttracer", "Numerical validation"),
 ]
+
+# Stand-in text for repos whose GitHub description is still empty. An entry is
+# ignored as soon as the repo has a description; set the description on GitHub
+# and delete the entry here.
+PLACEHOLDERS = {}
+
+
+def fetch_descriptions() -> dict:
+    url = f"https://api.github.com/orgs/{ORG}/repos?type=public&per_page=100"
+    req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
+                                               "User-Agent": "gen-cards"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        repos = json.load(resp)
+    return {r["name"]: " ".join((r["description"] or "").split()) for r in repos}
+
 
 TPL = """<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
   <rect x="1" y="1" width="{iw}" height="{ih}" rx="14" fill="{bg}" stroke="{border}" stroke-width="1.5"/>
@@ -71,8 +85,21 @@ def esc(s: str) -> str:
     return html.escape(s, quote=False)
 
 
-for slug, emoji, name, tagline, desc in CARDS:
-    lines = textwrap.wrap(desc, width=46, max_lines=3)
+descriptions = fetch_descriptions()
+readme = open(README, encoding="utf-8").read()
+
+for slug, emoji, name, tagline in CARDS:
+    if name not in descriptions:
+        sys.exit(f"{name}: not a public repo in {ORG}")
+    desc = descriptions[name]
+    if not desc:
+        if name not in PLACEHOLDERS:
+            sys.exit(f"{name}: no GitHub description and no placeholder")
+        desc = PLACEHOLDERS[name]
+        print(f"NOTE {name}: GitHub description is empty, using placeholder")
+    lines = textwrap.wrap(desc, width=WRAP)
+    if len(lines) > MAX_LINES:
+        sys.exit(f"{name}: description needs {len(lines)} lines, card fits {MAX_LINES}")
     tspans = esc(lines[0])
     for line in lines[1:]:
         tspans += f'<tspan x="28" dy="21">{esc(line)}</tspan>'
@@ -85,7 +112,14 @@ for slug, emoji, name, tagline, desc in CARDS:
             emoji=emoji, name=esc(name), tagline=esc(tagline),
             desc_tspans=tspans,
         )
-        path = os.path.join(OUT, f"{slug}-{theme}.svg")
-        with open(path, "w") as f:
+        with open(os.path.join(OUT, f"{slug}-{theme}.svg"), "w", encoding="utf-8") as f:
             f.write(svg)
-        print(path)
+    alt = html.escape(f"{name} — {tagline}: {desc}", quote=True)
+    pattern = re.compile(r'(cards/' + re.escape(slug) + r'-light\.svg" alt=")[^"]*(")')
+    readme, n = pattern.subn(lambda m: m.group(1) + alt + m.group(2), readme)
+    if n != 1:
+        sys.exit(f"{slug}: expected exactly one card in README.md, found {n}")
+    print(f"{name}: {desc}")
+
+with open(README, "w", encoding="utf-8") as f:
+    f.write(readme)

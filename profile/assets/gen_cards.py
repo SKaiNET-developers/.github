@@ -10,6 +10,8 @@ Each entry in CARDS produces cards/<slug>-light.svg and cards/<slug>-dark.svg
 and refreshes the alt text of that card in profile/README.md. To add a repo:
 append an entry to CARDS, add a linked <picture> block for the new slug to
 profile/README.md, and run `python3 gen_cards.py`.
+
+To regenerate only some cards, name their slugs: `python3 gen_cards.py vision audio`.
 """
 import html
 import json
@@ -43,6 +45,7 @@ CARDS = [
     ("skainet", "🧠", "SKaiNET", "Core AI engine"),
     ("transformers", "💬", "SKaiNET-transformers", "Language models"),
     ("audio", "🎙️", "SKaiNET-audio", "Audio models"),
+    ("vision", "👁️", "SKaiNET-vision", "Computer vision"),
     ("rag", "🔎", "SKaiNET-rag", "Retrieval-augmented generation"),
     ("notebook", "📓", "skainet-notebook", "Experimentation"),
     ("examples", "📱", "SKaiNET-examples", "Practical applications"),
@@ -88,7 +91,14 @@ def esc(s: str) -> str:
 descriptions = fetch_descriptions()
 readme = open(README, encoding="utf-8").read()
 
+only = set(sys.argv[1:])
+unknown = only - {card[0] for card in CARDS}
+if unknown:
+    sys.exit(f"unknown card slug: {', '.join(sorted(unknown))}")
+
 for slug, emoji, name, tagline in CARDS:
+    if only and slug not in only:
+        continue
     if name not in descriptions:
         sys.exit(f"{name}: not a public repo in {ORG}")
     desc = descriptions[name]

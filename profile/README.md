@@ -43,6 +43,7 @@ SKaiNET gives developers a clean, practical way to work with data, neural networ
 <p>
 <a href="https://github.com/SKaiNET-developers/SKaiNET-cartridge"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SKaiNET-developers/.github/main/profile/assets/cards/cartridge-dark.svg"><img src="https://raw.githubusercontent.com/SKaiNET-developers/.github/main/profile/assets/cards/cartridge-light.svg" alt="SKaiNET-cartridge — Model distribution: Packaging spec for AI/ML model cartridges in the SKaiNET universe: descriptor and manifest schemas, C runtime ABI, task profiles, decision log" width="49%"></picture></a>
 <a href="https://github.com/SKaiNET-developers/SKaiNET-embedded"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SKaiNET-developers/.github/main/profile/assets/cards/embedded-dark.svg"><img src="https://raw.githubusercontent.com/SKaiNET-developers/.github/main/profile/assets/cards/embedded-light.svg" alt="SKaiNET-embedded — Embedded AI: Compile SKaiNET models and run them on embedded hardware targets via MLIR and IREE." width="49%"></picture></a>
+<a href="https://github.com/SKaiNET-developers/SKaiNET-IREE-tools"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/SKaiNET-developers/.github/main/profile/assets/cards/iree-tools-dark.svg"><img src="https://raw.githubusercontent.com/SKaiNET-developers/.github/main/profile/assets/cards/iree-tools-light.svg" alt="SKaiNET-IREE-tools — Compiler tooling: Pinned Docker images for the IREE compiler and runtime: compile models and cross-build native libraries for Android and Linux ARM64." width="49%"></picture></a>
 </p>
 
 Related: [SKaiNET-cartridge-blueprints](https://github.com/SKaiNET-developers/SKaiNET-cartridge-blueprints) · [SKaiNET-embedded-vendors](https://github.com/SKaiNET-developers/SKaiNET-embedded-vendors) · [torq-compiler](https://github.com/SKaiNET-developers/torq-compiler)
@@ -62,6 +63,5 @@ Related: [skainet-ground-truth](https://github.com/SKaiNET-developers/skainet-gr
 
 Shared tooling that the other projects build on.
 
-* [SKaiNET-IREE-tools](https://github.com/SKaiNET-developers/SKaiNET-IREE-tools): pinned Docker images for the [IREE](https://iree.dev) compiler and runtime, used to compile models and to cross-build native libraries for Android and Linux ARM64.
 * [SKaiNET-build-logic](https://github.com/SKaiNET-developers/SKaiNET-build-logic): shared Gradle convention plugins for the repositories of the organization.
 * [skainet-docs-ui](https://github.com/SKaiNET-developers/skainet-docs-ui): the Antora UI bundle of the SKaiNET documentation sites.

@@ -53,6 +53,7 @@ CARDS = [
     ("coding-skills", "🤖", "SKaiNET-coding-skills", "AI agent skills"),
     ("cartridge", "📦", "SKaiNET-cartridge", "Model distribution"),
     ("embedded", "⚙️", "SKaiNET-embedded", "Embedded AI"),
+    ("iree-tools", "🛠️", "SKaiNET-IREE-tools", "Compiler tooling"),
     ("research", "🔬", "SKaiNET-research", "Research"),
     ("labs", "🌱", "SKaiNET-labs", "Incubator"),
     ("federated-learning", "🤝", "federated-learning", "Distributed training"),
@@ -62,7 +63,9 @@ CARDS = [
 # Stand-in text for repos whose GitHub description is still empty. An entry is
 # ignored as soon as the repo has a description; set the description on GitHub
 # and delete the entry here.
-PLACEHOLDERS = {}
+PLACEHOLDERS = {
+    "SKaiNET-IREE-tools": "Pinned Docker images for the IREE compiler and runtime: compile models and cross-build native libraries for Android and Linux ARM64.",
+}
 
 
 def fetch_descriptions() -> dict:

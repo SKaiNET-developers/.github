@@ -64,7 +64,7 @@ CARDS = [
 # ignored as soon as the repo has a description; set the description on GitHub
 # and delete the entry here.
 PLACEHOLDERS = {
-    "SKaiNET-IREE-tools": "Pinned Docker images for the IREE compiler and runtime: compile models and cross-build native libraries for Android and Linux ARM64.",
+    "SKaiNET-IREE-tools": "Dockerized IREE tooling for SKaiNET: pinned compiler and runtime images to compile models and cross-build native libraries for Android and Linux ARM64.",
 }
 
 

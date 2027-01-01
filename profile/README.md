@@ -57,3 +57,11 @@ Related: [SKaiNET-cartridge-blueprints](https://github.com/SKaiNET-developers/SK
 </p>
 
 Related: [skainet-ground-truth](https://github.com/SKaiNET-developers/skainet-ground-truth)
+
+### Foundation
+
+Shared tooling that the other projects build on.
+
+* [SKaiNET-IREE-tools](https://github.com/SKaiNET-developers/SKaiNET-IREE-tools): pinned Docker images for the [IREE](https://iree.dev) compiler and runtime, used to compile models and to cross-build native libraries for Android and Linux ARM64.
+* [SKaiNET-build-logic](https://github.com/SKaiNET-developers/SKaiNET-build-logic): shared Gradle convention plugins for the repositories of the organization.
+* [skainet-docs-ui](https://github.com/SKaiNET-developers/skainet-docs-ui): the Antora UI bundle of the SKaiNET documentation sites.
